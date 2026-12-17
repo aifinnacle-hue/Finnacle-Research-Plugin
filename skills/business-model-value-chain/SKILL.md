@@ -374,7 +374,7 @@ Draw with a small inline-SVG isometric helper (project x, y, z to 2D; primitives
 
 ## 3D films
 
-- **Library:** three.js r128 from cdnjs (`https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js`); everything else inline.
+- **Library:** three.js (r128), included the way the Artifact tool's guide allows for outside libraries; everything else inline. If it can't be included, show the static storyboard described under Robustness.
 - **Length and structure:** 30–45 seconds; 4–6 scenes; one idea per scene; scene buttons to jump, play/pause, scrubber, elapsed time.
 - **Captions:** each scene has a plain-language caption with its citation; at most four on-screen labels at once, projected from 3D positions onto DOM labels.
 - **Palette:** a fixed dark "dusk" palette independent of the page theme, so contrast is stable in light and dark mode. Avoid overexposed lighting; keep glow effects subdued.

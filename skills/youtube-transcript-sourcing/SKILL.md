@@ -217,12 +217,7 @@ Where `{Company}` is the primary company name from Step 1. Examples:
 
 ### 5b. Copy all .md files into the folder
 
-Use `bash_tool` to create the folder and move files:
-
-```bash
-mkdir -p "/mnt/user-data/outputs/{Company} YouTube Transcripts"
-cp /home/claude/*.md "/mnt/user-data/outputs/{Company} YouTube Transcripts/"
-```
+Create the folder and put every transcript `.md` file from Step 4 in it.
 
 ### 5c. Generate a research index
 

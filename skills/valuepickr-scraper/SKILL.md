@@ -104,20 +104,10 @@ Example: `Cochin_Shipyard__No_more_Cheap.md`
 
 ## Step 4 — Present Script to User
 
-Save `valuepickr_scraper.py` to the outputs directory and present it with these instructions:
-
-**First-time setup (one-time only):**
-```
-pip3 install requests
-```
-
-**Run the script:**
-```
-cd ~/Downloads
-python3 valuepickr_scraper.py
-```
+Save `valuepickr_scraper.py` to the outputs directory and send it to the user.
 
 Tell the user:
+- The script needs Python 3 and the `requests` library on their own computer, and they run it with Python from the folder where they saved it
 - The script fetches posts in chunks of 20 with a 1.5-second delay between requests to be polite to the server
 - Large threads (200+ posts) may take a few minutes
 - A summary table prints at the end showing OK/PARTIAL/FAILED status per thread
