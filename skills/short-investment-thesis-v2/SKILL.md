@@ -225,7 +225,7 @@ Put all numbers in a single embedded JSON block (`<script type="application/json
 1. **Sticky verdict header:** verdict badge (colour-coded), conviction, trigger, kill criterion and source confidence. It stays visible while scrolling.
 2. **Section navigation:** a sticky side nav on desktop and a top dropdown on mobile, with scroll-spy highlighting.
 3. **KPI cards:** past vs change-period values (latest quarter / TTM) with arrows and deltas.
-4. **Charts** (Chart.js from cdnjs):
+4. **Charts** (Chart.js, included the way the Artifact tool's guide allows for outside libraries):
    - Quarterly revenue, EBITDA margin and a key operating metric (last 8-12 quarters), with the change quarters shaded - the lead chart
    - Annual revenue, EBITDA margin and ROCE over the lookback, with the Change period shaded (cycle peaks and troughs marked for cyclicals)
    - Segment mix stacked bar (document window)
