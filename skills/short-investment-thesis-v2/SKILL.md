@@ -107,7 +107,7 @@ The corpus is small, so read it yourself rather than bulk-parsing.
 - **Concalls and presentations:** read in full.
 - **Annual reports:** do NOT read end to end. Read the contents page first, then only: Chairman/MD letter, MD&A, segment note, consolidated financial statements, notes on related-party transactions, contingent liabilities, borrowings, capex/CWIP, and the auditor's report (opinion, KAMs, CARO remarks).
 - **Fallbacks, in order:**
-  - If the environment cannot download the PDF (e.g. a network allowlist blocks BSE/NSE), use Bull AI `get_document_chunks` with page ranges, or LlamaParse `uploadFileByUrl` (page-level output).
+  - If the PDF can't be downloaded, read it through a connected document provider if the user has one (for example Bull AI `get_document_chunks` with page ranges). Never try to get around a site that refuses a download.
   - If the PDF is scanned or its text extracts garbled, use LlamaParse, or view the pages as images.
   - If none works: in an attended run, ask the user to attach the file; in an unattended run, log the gap and continue.
 - Record in the coverage log how each document was obtained and read.

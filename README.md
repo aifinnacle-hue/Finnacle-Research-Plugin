@@ -31,15 +31,20 @@ A buy-side equity research toolkit for Indian (BSE/NSE) listed companies, by Fin
 | `implied-multiple-v2` | Implied P/E or EV/EBITDA using the EVA / franchise-value framework. |
 | `exit-multiple-return` | Holding-period return at an exit multiple, with a multiple × growth sensitivity grid. |
 
-## Setup: connectors, not keys
+## Connectors and tools this plugin uses (not included)
 
-This plugin ships with **no API keys, tokens or account details**, and no skill asks for one or reads one from your machine. Skills that use an outside service work through a Claude connector that you connect and sign in to yourself (Settings → Connectors), or through an export you make yourself.
+This plugin declares **no MCP servers or connectors of its own**. Some skills use the outside connectors and tools below, which you add and sign in to yourself in Claude. The plugin installs none of them, and the skills work without the optional ones.
 
-| Skill | What you need |
-|---|---|
-| `equity-doc-sourcing-llama` | The **LlamaParse** connector, signed in to your LlamaCloud account |
-| `telegram-ic-report-sourcing` | **Telegram Desktop**, to export the channels you belong to ("Export chat history"), plus the **LlamaParse** connector |
-| `youtube-transcript-sourcing` | The **HappyScribe** connector |
+| Connector or tool | Required or optional | Used by |
+|---|---|---|
+| **LlamaParse** connector (LlamaIndex) | Required | `equity-doc-sourcing-llama`, `telegram-ic-report-sourcing` |
+| **HappyScribe** connector | Required | `youtube-transcript-sourcing` |
+| **Claude in Chrome** (browser extension) | Required | `youtube-transcript-sourcing` (reading a channel's search results) |
+| **Claude in Chrome** or the built-in browser | Optional | `equity-doc-sourcing-llama`, `short-investment-thesis-v2` (reading Screener.in pages as shown) |
+| **Bull AI** connector | Optional | `short-investment-thesis-v2` (company documents and guidance) |
+| **Telegram Desktop** (app, not a connector) | Required | `telegram-ic-report-sourcing` (you export channels you belong to) |
+
+This plugin ships with **no API keys, tokens or account details**, and no skill asks for one or reads one from your machine. Skills never try to get around a website's restrictions: if a site refuses a download, they use another official source or ask you for the file.
 
 If a connector isn't connected, the skill stops and tells you which one to connect. Never paste a key into chat.
 
@@ -53,13 +58,13 @@ Finnacle Institute runs no server: nothing is sent to or kept by Finnacle. Some 
 |---|---|---|
 | LlamaCloud (LlamaParse) | `equity-doc-sourcing-llama`, `telegram-ic-report-sourcing` | Public company documents (annual reports, concall transcripts, presentations, broker reports) uploaded for PDF-to-Markdown conversion |
 | HappyScribe | `youtube-transcript-sourcing` | Links to public YouTube videos, for transcription |
+| Bull AI | `short-investment-thesis-v2` (optional) | Company names and search queries, to retrieve public filings |
 | Telegram | `telegram-ic-report-sourcing` | Nothing. You export channels yourself in Telegram Desktop and give Claude the export |
 
 Other skills only read public pages (BSE, NSE, Screener.in, ValuePickr, YouTube, company websites) and send no user data to them. No skill collects personal data.
 
 ## Requirements and limits
 
-- **HappyScribe** — `youtube-transcript-sourcing` needs the HappyScribe connector connected in Claude, using your own HappyScribe account.
 - **Screener.in** — `short-investment-thesis-v2` reads trend data from Screener.in pages.
 - **Existing model** — `short-dcf`, `implied-multiple-v2` and `exit-multiple-return` work on a company model workbook you already have.
 - **No bundled code** — the plugin contains only instructions (Markdown) and an icon. `valuepickr-scraper` generates a script you run on your own machine; it reads no credentials.

@@ -12,7 +12,7 @@ license: "Proprietary. © 2026 Finnacle Institute. All rights reserved. See LICE
 
 End-to-end pipeline for acquiring Annual Reports, Concall Transcripts, and Investor Presentations for BSE/NSE-listed Indian companies and converting them to high-fidelity Markdown with **LlamaParse, through the LlamaParse connector** in Claude.
 
-This is the premium-parsing variant of `equity-doc-sourcing`. Use it when the user wants clean Markdown tables from financial statements (LlamaParse preserves table structure faithfully; pdfplumber produces flat text dumps).
+Use it when the user wants clean Markdown tables from financial statements (LlamaParse preserves table structure faithfully; pdfplumber produces flat text dumps).
 
 The connector carries the user's own LlamaCloud sign-in, and parsing is billed to that account. This skill never asks for, reads or stores a LlamaCloud API key.
 
@@ -43,7 +43,7 @@ Do NOT proceed to URL discovery until all four inputs are confirmed.
 
 ## Step 2 — Discover Document URLs
 
-Identical to the base `equity-doc-sourcing` skill. For EACH company (primary + peers):
+For EACH company (primary + peers):
 
 ### 2a. Find the Screener.in page
 
@@ -54,16 +54,16 @@ Search the web for `screener.in [COMPANY NAME] consolidated` and fetch the page.
 
 Note the filing date shown next to each document; it feeds the Upload Date in Step 5.
 
-### 2b. If the page truncates
+### 2b. If the fetched page doesn't show every document
 
-Use a browser (Claude in Chrome or the built-in browser, whichever is available). Navigate to the Screener.in page and run JavaScript extraction in three passes (transcripts, PPTs, annual reports).
+If the user has a browser connected to Claude (Claude in Chrome or the built-in browser), open the Screener.in page there and read the Documents section as it is shown. Otherwise go on to the company's IR website (2c).
 
 ### 2c. Supplement from the company IR website
 
 Search for `[COMPANY NAME] investor relations annual reports`. Essential for:
 - Companies listed less than 10 years (pre-IPO reports)
 - Older concall transcripts not indexed by Screener
-- Documents where BSE links return 403
+- Documents the exchange link doesn't serve
 
 ### 2d. URL source priority
 
@@ -96,10 +96,12 @@ Work through the documents one at a time. Never hold more than one document's te
 ### 4a. Get the PDF into LlamaCloud
 
 1. **By URL (first choice).** Call `uploadFileByUrl` with the document URL, `fileName` set to the canonical name from 4d (with `.pdf`), `fileType` `application/pdf` and `purpose` `parse`. It returns a file ID.
-2. **Local upload (when the URL route fails,** for example BSE refusing LlamaCloud's fetch with 403). Download the PDF into the workspace with a browser-like `User-Agent` header and up to 3 retries with exponential backoff. Then call `getUploadUrl` and POST the file as a multipart form under the `file` key to the URL it returns; the response contains the `file_id`. The upload URL expires after a few minutes, so request a fresh one per batch.
-3. **Ask the user (last resort).** If neither route works, list the documents that could not be fetched and ask the user to attach those PDFs; upload them as in step 2.
+2. **Another official source.** If the URL route fails, look for the same document on the company's own investor-relations website (2c) and try that URL.
+3. **Ask the user.** If neither works, list the documents that could not be fetched and ask the user to attach those PDFs. Upload each attached file with `getUploadUrl`: POST it as a multipart form under the `file` key to the URL it returns; the response contains the `file_id`. The upload URL expires after a few minutes, so request a fresh one per batch.
 
-Whenever the workspace can download a PDF, also keep a copy under `pdfs/` (Step 6).
+If a site refuses a download, accept that and don't try to get around it.
+
+Keep a copy of each PDF under `pdfs/` (Step 6) whenever one is available in the workspace.
 
 ### 4b. Parse
 
@@ -277,7 +279,7 @@ Write `research_log.md` at the output root, containing:
 - **Never proceed with an empty or incomplete document list.** If a company's documents can't be found, flag it and ask the user how to proceed.
 - **Always confirm the output location** before writing files.
 - **Always include the research log.** It's the audit trail and tracks LlamaParse usage.
-- **BSE links may return 403.** Use the local-upload route (4a) and flag persistent failures for manual follow-up.
+- **If a site refuses a download, don't work around it.** Use another official source for the same document or ask the user to attach it (4a), and list anything still missing in the research log.
 - **For companies listed less than 10 years**, get all post-listing documents plus any pre-IPO annual reports available on BSE.
 - **Never silently fall back from LlamaParse to another parser.** Always ask first (Step 7).
 - **Every Markdown file must begin with the Document Information block** (Step 5), including fallback and backfilled files. A file without it is a failed conversion and must be regenerated.

@@ -35,9 +35,7 @@ If the user has previously provided channels in the conversation, use those. Do 
 
 If the user is working within the Indian equity research context, suggest these channels (but always confirm):
 
-```
-Read references/channel_registry.md for the maintained list of approved channels by sector
-```
+Ask the user for the channels they trust for the sector (for example a fund house's own channel, a business news channel, or a company's investor channel). Do not suggest channels on your own.
 
 ---
 
@@ -61,12 +59,7 @@ Call: Claude in Chrome:navigate
 → URL: https://www.youtube.com/@{CHANNEL_HANDLE}/search?query={SEARCH_TERMS}
 ```
 
-Then extract video titles and IDs using JavaScript:
-
-```
-Call: Claude in Chrome:javascript_tool
-→ Code: references/youtube_extract.js (read this file for the full extraction script)
-```
+Then read the results shown on the page (`Claude in Chrome:get_page_text` or `read_page`) and note each video's title, link (`/watch?v=...`), length and upload date as displayed. Scroll once or twice if the list is longer than the first screen; don't open more pages than you need.
 
 ### 2c. Build the search query strategy
 
@@ -117,29 +110,13 @@ Call: HappyScribe:create_transcription
 → operation: "transcription"
 ```
 
-### 3b. Known limitation: Long YouTube videos may fail
+### 3b. Known limitation: some videos can't be fetched
 
-HappyScribe's server-side YouTube download is blocked by YouTube for some longer videos (typically 30+ minutes). If a video fails to appear in `HappyScribe:list_transcriptions` after 5 minutes:
+HappyScribe can't fetch some videos from YouTube (often longer ones, 30+ minutes). If a video hasn't appeared in `HappyScribe:list_transcriptions` after 5 minutes:
 
-1. **Resubmit once** — Sometimes a retry succeeds.
-2. **If second attempt fails**, inform the user and provide the manual workaround:
-   - Download the video locally using `yt-dlp`:
-     ```bash
-     yt-dlp -f "bestaudio" -o "%(title)s.%(ext)s" {YOUTUBE_URL}
-     ```
-   - Upload to HappyScribe via the upload widget:
-     ```
-     Call: HappyScribe:upload_file
-     → User uploads the downloaded file
-     → Returns client_upload_uuid
-     ```
-   - Then transcribe the uploaded file:
-     ```
-     Call: HappyScribe:create_transcription
-     → client_upload_uuid: "{UUID_FROM_UPLOAD}"
-     → language: "auto"
-     → operation: "transcription"
-     ```
+1. **Resubmit once.** A second request sometimes succeeds.
+2. **If it fails again, stop and record it** as not transcribed in `_INDEX.md`. Do not download the video with other tools or try any other way around YouTube's restrictions.
+3. **Tell the user.** If they have their own copy of the recording that they are entitled to use (for example, a file the company shared with them), they can upload it with the HappyScribe upload box (`HappyScribe:show_upload_box`) and you transcribe that file instead.
 
 ### 3c. Monitor transcription progress
 
@@ -173,8 +150,30 @@ Batch up to 5 at a time using `get_transcriptions`.
 
 For each transcript, create a `.md` file with this structure:
 
-```
-Read references/markdown_template.md for the complete template
+```markdown
+# {Video title}
+
+| Field | Value |
+|---|---|
+| **Channel** | {channel name} |
+| **YouTube URL** | https://www.youtube.com/watch?v={VIDEO_ID} |
+| **Published** | {DD Month YYYY} |
+| **Duration** | {HH:MM:SS} |
+| **Speakers** | {names and roles, where identified} |
+| **Transcription** | HappyScribe (automatic) |
+| **Accessed** | {DD Month YYYY} |
+
+---
+
+## Transcript
+
+**{Speaker name}** *(MM:SS)*: ...
+
+---
+
+## Key Takeaways
+
+- ...
 ```
 
 Key formatting rules:
@@ -247,7 +246,7 @@ Create an `_INDEX.md` file inside the folder that lists all transcripts with met
 
 | # | Title | URL | Reason |
 |---|-------|-----|--------|
-| ... | ... | ... | HappyScribe YouTube download blocked |
+| ... | ... | ... | Not transcribed: HappyScribe couldn't fetch the video |
 
 ## Notes
 - Transcripts are auto-generated and may contain errors, especially for Hindi/English code-switched speech.
@@ -270,5 +269,5 @@ Call: present_files
 3. **Always use Claude in Chrome for YouTube search.** Web search and web_fetch cannot reliably extract video URLs from YouTube channel pages due to dynamic loading.
 4. **Always include the Key Takeaways section** in every Markdown file. Raw transcripts alone have low research utility — the takeaways are what makes these files actionable.
 5. **Always generate the _INDEX.md** research index. This is the audit trail and entry point for the transcript library.
-6. **Flag transcription failures explicitly.** Do not silently drop videos. List them in the index with the failure reason and manual workaround.
+6. **Flag transcription failures explicitly.** Do not silently drop videos. List them in the index with the failure reason. Never work around a video YouTube won't let HappyScribe fetch (see 3b).
 7. **Deduplicate across channels.** The same video may appear on multiple channels (e.g., a management interview posted by both NDTV and the company). Prefer the version from the more authoritative source.
